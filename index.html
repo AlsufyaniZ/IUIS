@@ -51,6 +51,16 @@ header :focus-visible{outline-color:#fff}
 
 @media(max-width:600px){.top{gap:6px}.top h1{font-size:1.1rem}.top h1 small{display:none}.hbtn{padding:4px 9px;font-size:.8rem}}
 input[type=search]::-webkit-search-cancel-button{display:none}
+.rqpop{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 6px;box-shadow:0 18px 40px -16px rgba(10,10,50,.45)}
+.rqpop p{margin:0 0 8px;font-size:.8rem;font-weight:600;color:var(--muted)}
+details.recentv{margin:18px 0 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.recentv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;font-weight:600}
+details.recentv summary::-webkit-details-marker{display:none}
+details.recentv summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+details.recentv[open] summary::after{transform:rotate(-135deg)}
+details.recentv summary .n{font-size:.8rem;font-weight:600;background:var(--soft);color:var(--brand);border-radius:999px;padding:1px 9px}
+details.recentv .rows{margin:0;padding:0 12px 10px}
+details.recentv .hint{padding:0 16px 12px;margin:0}
 #listcol{min-width:0}
 .row>span:last-child{min-width:0}
 .nm,.sub2,.snip{overflow-wrap:anywhere}
@@ -252,10 +262,12 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
 }
 .cat.tool .num svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
+
+
 <!--hub:head--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="hub-kit">
 /* Allergy/Immunology Hub — shared kit (hub bar, tool tile, footer). Same file in every tool; edit in hub/kit and re-run apply.py. */
-.hb-bar{background:#0b1f4b;box-shadow:0 0 0 100vmax #0b1f4b;clip-path:inset(0 -100vmax);color:#fff;font:500 14px/1.2 "Red Hat Text",system-ui,sans-serif;position:relative;z-index:1001;-webkit-font-smoothing:antialiased}
+.hb-bar{background:var(--hb-bg,#0b1f4b);box-shadow:0 0 0 100vmax var(--hb-bg,#0b1f4b);transition:background-color .3s,box-shadow .3s;clip-path:inset(0 -100vmax);color:#fff;font:500 14px/1.2 "Red Hat Text",system-ui,sans-serif;position:relative;z-index:1001;-webkit-font-smoothing:antialiased}
 .hb-bar *{box-sizing:border-box}
 .hb-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:4px 18px;padding:0 max(4vw,14px);min-height:48px}
 .hb-bar a{color:inherit;text-decoration:none}
@@ -263,10 +275,10 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
 .hb-home i{width:9px;height:9px;border-radius:50%;background:#e0115f;box-shadow:0 0 0 4px rgba(224,17,95,.28)}
 .hb-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;min-width:0}
 .hb-nav::-webkit-scrollbar{display:none}
-.hb-nav a{display:flex;align-items:center;gap:7px;padding:0 11px;height:48px;color:#b8c4e2;white-space:nowrap;border-bottom:3px solid transparent;flex:none}
+.hb-nav a{display:flex;align-items:center;gap:7px;padding:0 11px;height:48px;color:rgba(255,255,255,.72);white-space:nowrap;border-bottom:3px solid transparent;flex:none}
 .hb-nav a b{width:8px;height:8px;border-radius:2px;background:var(--hc)}
 .hb-nav a:hover{color:#fff}
-.hb-nav a[aria-current=page]{color:#fff;border-bottom-color:var(--hc)}
+.hb-nav a[aria-current=page]{color:#fff;border-bottom-color:#fff;font-weight:600}
 .hb-bar a:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:6px}
 @media(max-width:760px){.hb-in{flex-wrap:wrap;padding-top:10px;gap:4px}.hb-nav{margin:0 calc(-1*max(4vw,14px));width:calc(100% + 2*max(4vw,14px));padding:0 6px}.hb-nav a{height:40px;padding:0 10px;font-size:13.5px}}
 
@@ -278,16 +290,16 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
 @media(max-width:600px){.hb-kicker{display:none}.hb-tile{width:46px;height:46px;border-radius:13px}.hb-tile svg{width:32px;height:32px}}
 
 /* full-bleed band behind a tool's own header, without moving its layout */
-.hb-band{background:var(--band)!important;color:#fff;box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+.hb-band{background:var(--band)!important;color:#fff;box-shadow:0 0 0 100vmax var(--band);transition:background-color .3s,box-shadow .3s;clip-path:inset(0 -100vmax)}
 
-.hb-foot{background:#0b1f4b;box-shadow:0 0 0 100vmax #0b1f4b;clip-path:inset(0 -100vmax);color:#b8c4e2;font:14px/1.5 "Red Hat Text",system-ui,sans-serif;margin-top:auto}
+.hb-foot{background:var(--hb-bg,#0b1f4b);box-shadow:0 0 0 100vmax var(--hb-bg,#0b1f4b);transition:background-color .3s,box-shadow .3s;clip-path:inset(0 -100vmax);color:rgba(255,255,255,.75);font:14px/1.5 "Red Hat Text",system-ui,sans-serif;margin-top:auto}
 .hb-foot .hb-in{min-height:0;padding-top:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom));justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
 .hb-foot a{color:#fff;text-decoration:none;font:700 15px "Red Hat Display",system-ui,sans-serif;display:inline-flex;align-items:center;gap:9px}
 .hb-foot a i{width:9px;height:9px;border-radius:50%;background:#e0115f}
 @media print{.hb-bar,.hb-foot{display:none!important}.hb-band{background:none!important;color:inherit;box-shadow:none}}
 
 /* ---- iuis skin ---- */
-:root{--tool:#3b4cca;--band:#1c2266;--bg:#f4f6fb;--surface:#fff;--ink:#0b1f4b;--muted:#4a5a7f;--line:#d9dfec;--brand:#3b4cca;--soft:#eceefc;
+:root{--tool:#3b4cca;--band:#1c2266;--hb-bg:#12174a;--bg:#f4f6fb;--surface:#fff;--ink:#0b1f4b;--muted:#4a5a7f;--line:#d9dfec;--brand:#3b4cca;--soft:#eceefc;
   --head:#1c2266;--serif:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;--r:16px}
 :root[data-theme="dark"]{--bg:#070f26;--surface:#0e1a3a;--ink:#e8ecf7;--muted:#9aa8c9;--line:#1d2c55;--brand:#9aa5ff;--soft:#16224a;--head:#1c2266}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -302,7 +314,9 @@ header{background:var(--head);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
 </style><!--/hub:head-->
 </head>
 <body>
-<!--hub:bar--><div class="hb-bar" role="navigation" aria-label="Allergy/Immunology Hub"><div class="hb-in"><a class="hb-home" href="https://alsufyaniz.github.io/hub/"><i></i>Allergy/Immunology Hub</a><div class="hb-nav"><a href="https://alsufyaniz.github.io/IUIS/" style="--hc:#8b97ff" aria-current="page"><b></b>IEI Finder</a><a href="https://alsufyaniz.github.io/lab/" style="--hc:#3cc6cf"><b></b>Lab Values</a><a href="https://alsufyaniz.github.io/AllergyCalendar/" style="--hc:#4fd18f"><b></b>Allergen Calendar</a><a href="https://alsufyaniz.github.io/biologicals/" style="--hc:#ff8a4c"><b></b>Biologics Dosing</a><a href="https://alsufyaniz.github.io/AI/" style="--hc:#ff4d8d"><b></b>Progress Note</a></div></div></div><script>{const n=document.querySelector(".hb-nav"),a=n&&n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}</script><!--/hub:bar-->
+<!--hub:bar--><div class="hb-bar" role="navigation" aria-label="Allergy/Immunology Hub"><div class="hb-in"><a class="hb-home" href="https://alsufyaniz.github.io/hub/"><i></i>Allergy/Immunology Hub</a><div class="hb-nav"><a href="https://alsufyaniz.github.io/IUIS/" style="--hc:#8b97ff" aria-current="page"><b></b>IEI Finder</a><a href="https://alsufyaniz.github.io/lab/" style="--hc:#3cc6cf"><b></b>Lab Values</a><a href="https://alsufyaniz.github.io/AllergyCalendar/" style="--hc:#4fd18f"><b></b>Allergen Calendar</a><a href="https://alsufyaniz.github.io/biologicals/" style="--hc:#f08fd2"><b></b>Biologics Dosing</a><a href="https://alsufyaniz.github.io/AI/" style="--hc:#ff4d8d"><b></b>Progress Note</a></div></div></div><script>{const n=document.querySelector(".hb-nav"),a=n&&n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}</script><!--/hub:bar-->
+
+
 <header>
   <div class="bar">
     <div class="top">
@@ -316,6 +330,7 @@ header{background:var(--head);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
       <label class="sr" for="q">Search by disease, gene or OMIM number</label>
       <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Disease, gene or OMIM number">
       <button id="clear" type="button" aria-label="Clear search" hidden>&times;</button>
+      <div id="rqpop" class="rqpop" hidden><p>Recent searches</p><div class="chips wrap" id="rqchips"></div></div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <button type="button" class="tab" data-v="">Search</button>
@@ -591,12 +606,10 @@ function empty(title,body){return '<div class="empty"><strong>'+title+'</strong>
 function homeHTML(){
   var h='<p class="hero">Find any inborn error of immunity</p><p class="lead">Type a disease name, a gene symbol or an OMIM number above, or open one of the ten tables of the IUIS 2024 classification.</p>';
   h+='<div class="try">Try <button class="chip" data-q="STAT3">STAT3</button><button class="chip" data-q="hyper IgE">hyper IgE</button><button class="chip" data-q="300300">300300</button><button class="chip" data-q="chronic granulomatous">chronic granulomatous</button><button class="chip" data-new="1" aria-pressed="false">New in 2024</button></div>';
-  if(L.rq.length){
-    h+='<h3 class="sh">Your recent searches</h3><div class="chips wrap">'+L.rq.map(function(q){return '<button class="chip" data-q="'+esc(q)+'">'+esc(q)+'</button>'}).join('')+'</div>';
-  }
   if(L.re.length){
-    h+='<h3 class="sh">Recently viewed</h3><ul class="rows">'+L.re.slice(0,5).map(function(id){return rowHTML(E[id],[])}).join('')+'</ul>';
+    h+='<details class="recentv"'+(rvOpen?' open':'')+'><summary><span>Recently viewed</span><span class="n">'+L.re.length+'</span></summary><ul class="rows">'+L.re.slice(0,5).map(function(id){return rowHTML(E[id],[])}).join('')+'</ul>';
     if(L.re.length>5)h+='<p class="hint"><button class="link" data-v="saved">See all recently viewed</button></p>';
+    h+='</details>';
   }
   h+='<h2>Browse the tables</h2><ul class="cats">';
   T.forEach(function(t,i){
@@ -884,6 +897,17 @@ $('q').addEventListener('input',function(){
   timer=setTimeout(function(){go({q:v.trim(),e:-1,v:''},S.v===''&&!!S.q===!!v.trim())},120);
 });
 $('q').addEventListener('keydown',function(ev){if(ev.key==='Enter'){rememberQ(this.value);this.blur()}});
+var rvOpen=false;
+/* recent searches: shown only while the empty search box has focus */
+function rqShow(){var p=$('rqpop'),q=$('q');if(document.activeElement!==q||q.value.trim()||!L.rq.length){p.hidden=true;return}
+  $('rqchips').innerHTML=L.rq.map(function(x){return '<button type="button" class="chip" data-q="'+esc(x)+'">'+esc(x)+'</button>'}).join('');p.hidden=false}
+$('q').addEventListener('focus',rqShow);
+$('q').addEventListener('input',rqShow);
+$('q').addEventListener('blur',function(){setTimeout(function(){$('rqpop').hidden=true},150)});
+$('q').addEventListener('keydown',function(ev){if(ev.key==='Escape')$('rqpop').hidden=true});
+$('rqpop').addEventListener('mousedown',function(ev){ev.preventDefault()});
+$('rqpop').addEventListener('click',function(ev){if(ev.target.closest('[data-q]')){$('rqpop').hidden=true;$('q').blur()}});
+document.addEventListener('toggle',function(ev){if(ev.target.classList&&ev.target.classList.contains('recentv'))rvOpen=ev.target.open},true);
 $('clear').addEventListener('click',function(){$('q').value='';go({q:'',e:-1});$('q').focus()});
 $('home').addEventListener('click',function(){go(blank());window.scrollTo(0,0)});
 document.addEventListener('click',function(ev){
@@ -957,6 +981,8 @@ $('btnTheme').addEventListener('click',function(){
 readHash();render();
 })();
 </script>
+
+
 <!--hub:foot--><div class="hb-foot"><div class="hb-in"><a href="https://alsufyaniz.github.io/hub/"><i></i>Allergy/Immunology Hub</a><span>For clinical education and reference. Always verify against current guidelines.</span></div></div><!--/hub:foot-->
 </body>
 </html>
