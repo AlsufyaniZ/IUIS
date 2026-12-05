@@ -303,7 +303,7 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
 <!--hub:head--><script>/* hub theme: light or dark, chosen once for every tool (falls back to the device setting) */
 (function(){var t;try{t=localStorage.getItem("hub-theme")}catch(e){}
 if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style id="hub-kit">
 /* Allergy/Immunology Hub — shared kit (hub bar, tool tile, footer). Same file in every tool; edit in hub/kit and re-run apply.py. */
 .hb-bar{background:var(--hb-bg,#0b1f4b);box-shadow:0 0 0 100vmax var(--hb-bg,#0b1f4b);transition:background-color .3s,box-shadow .3s;clip-path:inset(0 -100vmax);color:#fff;font:500 14px/1.2 "Red Hat Text",system-ui,sans-serif;position:relative;z-index:1001;-webkit-font-smoothing:antialiased}
