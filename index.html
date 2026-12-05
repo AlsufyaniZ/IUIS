@@ -83,6 +83,40 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 80px;display:grid;gap:20px
 .try{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px;color:var(--muted);font-size:.92rem}
 h2{font:600 1.1rem var(--serif);margin:18px 0 10px}
 .cats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));padding:0;margin:0;list-style:none}
+/* table cards: equal size, ordered grid that follows the width of the list column */
+#listcol{container-type:inline-size}
+.cats>li{display:flex}.cats>li>.cat{flex:1}
+.cats.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cats.tools .cat{align-items:start}
+@container (max-width:900px){.cats.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:520px){.cats.tools{grid-template-columns:minmax(0,1fr)}}
+.tables{display:grid;gap:14px;grid-auto-rows:1fr;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:0 0 8px;list-style:none}
+.tables>li{display:flex;min-width:0}
+.tcard{--hc:hsl(var(--h) var(--catS) var(--catL));--hb:hsl(var(--h) 60% var(--catBgL));flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  grid-template-areas:"n c" "t t" "f f";gap:14px 10px;align-items:center;text-align:left;padding:16px 16px 14px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tcard::before{content:"";position:absolute;inset:0 0 auto;height:64px;background:linear-gradient(180deg,var(--hb),transparent);opacity:.7;pointer-events:none}
+.tcard>*{position:relative}
+.tcard:hover{border-color:var(--hc);transform:translateY(-3px);box-shadow:0 16px 32px -18px var(--hc)}
+.tc-num{grid-area:n;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--hc);font:800 1.05rem/1 var(--serif);box-shadow:inset 0 0 0 1.5px var(--hc)}
+.tc-count{grid-area:c;justify-self:end;text-align:right;font-size:.75rem;color:var(--muted);line-height:1.1}
+.tc-count b{display:block;font:800 1.35rem/1 var(--serif);color:var(--ink)}
+.tc-t{grid-area:t;align-self:start;font:700 .98rem/1.32 var(--serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;min-height:calc(1.32em*3)}
+.tc-foot{grid-area:f;display:flex;flex-direction:column;gap:7px}
+.tc-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.tc-bar i{display:block;height:100%;border-radius:3px;background:var(--hc)}
+.tc-meta{font-size:.78rem;font-weight:600;color:var(--muted)}
+@container (max-width:1000px){.tables{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:520px){
+  .tables{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tcard{grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"n t c" "n f f";gap:8px 12px;padding:12px 14px;border-radius:16px}
+  .tcard::before{height:100%;width:72px;background:linear-gradient(90deg,var(--hb),transparent)}
+  .tc-num{width:42px;height:42px;border-radius:12px;align-self:start}
+  .tc-t{min-height:0;-webkit-line-clamp:3;line-clamp:3;font-size:.95rem}
+  .tc-count b{font-size:1.1rem}
+  .tc-foot{flex-direction:row;align-items:center;gap:10px}.tc-bar{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.tcard{transition:none}.tcard:hover{transform:none}}
 .cat{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-height:84px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
 .cat:hover{border-color:hsl(var(--h) var(--catS) var(--catL));transform:translateY(-2px)}
 .num{font:700 1.25rem/1 var(--serif);color:hsl(var(--h) var(--catS) var(--catL));background:hsl(var(--h) 60% var(--catBgL));text-align:center;border-radius:12px;height:52px;display:grid;place-items:center}
@@ -611,11 +645,17 @@ function homeHTML(){
     if(L.re.length>5)h+='<p class="hint"><button class="link" data-v="saved">See all recently viewed</button></p>';
     h+='</details>';
   }
-  h+='<h2>Browse the tables</h2><ul class="cats">';
+  h+='<h2>Browse the tables</h2><ul class="tables">';
+  var cmax=Math.max.apply(null,counts);
   T.forEach(function(t,i){
-    h+='<li><button type="button" class="cat" data-t="'+i+'" style="--h:'+HUES[i]+'"><span class="num">'+t.id+'</span><span><strong>'+esc(t.t)+'</strong><span>'+counts[i]+' entries'+(t.s.length>1?', '+t.s.length+' groups':'')+'</span></span></button></li>';
+    h+='<li><button type="button" class="tcard" data-t="'+i+'" style="--h:'+HUES[i]+'" title="Table '+t.id+'. '+esc(t.t)+'">'+
+      '<span class="tc-num" aria-hidden="true">'+t.id+'</span>'+
+      '<span class="tc-count"><b>'+counts[i]+'</b> entries</span>'+
+      '<strong class="tc-t"><span class="sr">Table '+t.id+'. </span>'+esc(t.t)+'</strong>'+
+      '<span class="tc-foot"><span class="tc-bar" aria-hidden="true"><i style="width:'+Math.max(6,Math.round(counts[i]/cmax*100))+'%"></i></span>'+
+      '<span class="tc-meta">'+(t.s.length>1?t.s.length+' groups':'Single group')+'</span></span></button></li>';
   });
-  h+='</ul><h2>Tools</h2><ul class="cats">';
+  h+='</ul><h2>Tools</h2><ul class="cats tools">';
   [['lab','Lab pattern finder','Match T cell, B cell and immunoglobulin results plus clinical features','flask'],
    ['panel','Gene panel','Collect genes from several entries and copy or download them','plus'],
    ['cmp','Compare','Put up to three entries side by side','cmp'],
