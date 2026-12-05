@@ -252,12 +252,61 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
 }
 .cat.tool .num svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<!--hub:head--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="hub-kit">
+/* Allergy/Immunology Hub — shared kit (hub bar, tool tile, footer). Same file in every tool; edit in hub/kit and re-run apply.py. */
+.hb-bar{background:#0b1f4b;box-shadow:0 0 0 100vmax #0b1f4b;clip-path:inset(0 -100vmax);color:#fff;font:500 14px/1.2 "Red Hat Text",system-ui,sans-serif;position:relative;z-index:1001;-webkit-font-smoothing:antialiased}
+.hb-bar *{box-sizing:border-box}
+.hb-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:4px 18px;padding:0 max(4vw,14px);min-height:48px}
+.hb-bar a{color:inherit;text-decoration:none}
+.hb-home{display:flex;align-items:center;gap:9px;font:700 15px/1 "Red Hat Display",system-ui,sans-serif;white-space:nowrap;flex:none}
+.hb-home i{width:9px;height:9px;border-radius:50%;background:#e0115f;box-shadow:0 0 0 4px rgba(224,17,95,.28)}
+.hb-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;min-width:0}
+.hb-nav::-webkit-scrollbar{display:none}
+.hb-nav a{display:flex;align-items:center;gap:7px;padding:0 11px;height:48px;color:#b8c4e2;white-space:nowrap;border-bottom:3px solid transparent;flex:none}
+.hb-nav a b{width:8px;height:8px;border-radius:2px;background:var(--hc)}
+.hb-nav a:hover{color:#fff}
+.hb-nav a[aria-current=page]{color:#fff;border-bottom-color:var(--hc)}
+.hb-bar a:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:6px}
+@media(max-width:760px){.hb-in{flex-wrap:wrap;padding-top:10px;gap:4px}.hb-nav{margin:0 calc(-1*max(4vw,14px));width:calc(100% + 2*max(4vw,14px));padding:0 6px}.hb-nav a{height:40px;padding:0 10px;font-size:13.5px}}
+
+/* tool tile: the icon each tool carries, in its own colour */
+.hb-tile{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#fff;color:var(--tool);box-shadow:0 8px 22px -10px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.6)}
+.hb-tile svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hb-tile .f{fill:currentColor;fill-opacity:.18;stroke:none}.hb-tile .s{fill:currentColor;stroke:none}.hb-tile .w{stroke:#fff}
+.hb-kicker{display:block;font:600 13px/1.2 "Red Hat Text",system-ui,sans-serif;color:rgba(255,255,255,.72);margin-bottom:4px;letter-spacing:.01em}
+@media(max-width:600px){.hb-kicker{display:none}.hb-tile{width:46px;height:46px;border-radius:13px}.hb-tile svg{width:32px;height:32px}}
+
+/* full-bleed band behind a tool's own header, without moving its layout */
+.hb-band{background:var(--band)!important;color:#fff;box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+
+.hb-foot{background:#0b1f4b;box-shadow:0 0 0 100vmax #0b1f4b;clip-path:inset(0 -100vmax);color:#b8c4e2;font:14px/1.5 "Red Hat Text",system-ui,sans-serif;margin-top:auto}
+.hb-foot .hb-in{min-height:0;padding-top:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom));justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.hb-foot a{color:#fff;text-decoration:none;font:700 15px "Red Hat Display",system-ui,sans-serif;display:inline-flex;align-items:center;gap:9px}
+.hb-foot a i{width:9px;height:9px;border-radius:50%;background:#e0115f}
+@media print{.hb-bar,.hb-foot{display:none!important}.hb-band{background:none!important;color:inherit;box-shadow:none}}
+
+/* ---- iuis skin ---- */
+:root{--tool:#3b4cca;--band:#1c2266;--bg:#f4f6fb;--surface:#fff;--ink:#0b1f4b;--muted:#4a5a7f;--line:#d9dfec;--brand:#3b4cca;--soft:#eceefc;
+  --head:#1c2266;--serif:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;--r:16px}
+:root[data-theme="dark"]{--bg:#070f26;--surface:#0e1a3a;--ink:#e8ecf7;--muted:#9aa8c9;--line:#1d2c55;--brand:#9aa5ff;--soft:#16224a;--head:#1c2266}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--head);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.top{align-items:center;gap:14px}
+.top .hb-tile{width:46px;height:46px;border-radius:13px}.top .hb-tile svg{width:34px;height:34px}
+.top h1{font:800 1.55rem/1.1 "Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+.top h1 small{font-family:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500}
+.hbtn{padding:6px 14px;font-weight:600}.hbtn[aria-current="page"]{color:var(--band)}
+.search input{border-radius:14px}
+@media(max-width:600px){.top .hb-tile{width:38px;height:38px;border-radius:11px}.top .hb-tile svg{width:28px;height:28px}.top h1{font-size:1.2rem}}
+</style><!--/hub:head-->
 </head>
 <body>
+<!--hub:bar--><div class="hb-bar" role="navigation" aria-label="Allergy/Immunology Hub"><div class="hb-in"><a class="hb-home" href="https://alsufyaniz.github.io/hub/"><i></i>Allergy/Immunology Hub</a><div class="hb-nav"><a href="https://alsufyaniz.github.io/IUIS/" style="--hc:#8b97ff" aria-current="page"><b></b>IEI Finder</a><a href="https://alsufyaniz.github.io/lab/" style="--hc:#3cc6cf"><b></b>Lab Values</a><a href="https://alsufyaniz.github.io/AllergyCalendar/" style="--hc:#4fd18f"><b></b>Allergen Calendar</a><a href="https://alsufyaniz.github.io/biologicals/" style="--hc:#ff8a4c"><b></b>Biologics Dosing</a><a href="https://alsufyaniz.github.io/AI/" style="--hc:#ff4d8d"><b></b>Progress Note</a></div></div></div><script>{const n=document.querySelector(".hb-nav"),a=n&&n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}</script><!--/hub:bar-->
 <header>
   <div class="bar">
     <div class="top">
-      <h1><button id="home" type="button" aria-label="IEI Finder, go to start">IEI Finder</button><small>IUIS 2024 classification</small></h1>
+      <span class="hb-tile" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="f" cx="27" cy="30" r="22"/><path d="M17 10c0 12 20 14 20 20s-20 8-20 20"/><path d="M37 10c0 12-20 14-20 20s20 8 20 20"/><path d="M20 16h14M23 23h8M23 37h8M20 44h14"/><circle cx="44" cy="44" r="9" class="f"/><circle cx="44" cy="44" r="9"/><path d="M51 51l7 7" stroke-width="4"/></svg></span><h1><button id="home" type="button" aria-label="IEI Finder, go to start">IEI Finder</button><small>IUIS 2024 classification</small></h1>
       <button class="hbtn" id="btnStats" type="button" data-v="stats">Statistics</button>
       <button class="hbtn" id="btnAbout" type="button">About</button>
       <button class="hbtn" id="btnTheme" type="button" aria-label="Switch between light and dark theme">Dark</button>
@@ -908,5 +957,6 @@ $('btnTheme').addEventListener('click',function(){
 readHash();render();
 })();
 </script>
+<!--hub:foot--><div class="hb-foot"><div class="hb-in"><a href="https://alsufyaniz.github.io/hub/"><i></i>Allergy/Immunology Hub</a><span>For clinical education and reference. Always verify against current guidelines.</span></div></div><!--/hub:foot-->
 </body>
 </html>
