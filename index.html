@@ -310,6 +310,37 @@ h3.sh{font:700 .95rem var(--sans);margin:22px 0 8px}
   .ext a{border:0;padding:0 8px 0 0}
 }
 .cat.tool .num svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* search notes */
+.note-syn,.note-fix{margin:0 0 10px}
+/* lab finder: mode and ranked tiers */
+.modebar{display:flex;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.modebar>span{font-weight:700;font-size:.95rem}
+.seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));min-width:min(100%,420px)}
+.tier-h{font:700 .95rem var(--sans);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.tn{font-size:.78rem;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:1px 8px}
+details.tier{margin:14px 0}
+details.tier summary{cursor:pointer;font:700 .95rem var(--sans);padding:6px 0;display:flex;align-items:center;gap:8px}
+details.tier summary::before{content:"▸";color:var(--muted)}
+details.tier[open] summary::before{content:"▾"}
+details.tier summary::-webkit-details-marker{display:none}
+.snip.mt{display:flex;flex-wrap:wrap;gap:4px 10px}
+.snip.mt .ok{color:var(--ink);font-weight:600}
+.snip.mt .no{color:var(--new)}
+.snip.mt .un{color:var(--muted)}
+/* step-by-step guide */
+.trail{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}
+.trail li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.trail li span{color:var(--muted)}
+.trail li .link{margin-left:auto;font-size:.85rem}
+.gq{font:600 1.15rem/1.3 var(--serif);margin:18px 0 10px}
+.gopts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gopt{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow);transition:border-color .12s,transform .12s}
+.gopt:hover{border-color:var(--brand);transform:translateY(-1px)}
+.gopt strong{display:block;font:600 1rem/1.3 var(--sans)}
+.gopt small{display:block;margin-top:3px;color:var(--muted);font-size:.86rem;line-height:1.4}
+.gn{min-width:2.4em;text-align:center;font:700 .85rem var(--sans);color:var(--brand);background:var(--soft);border-radius:999px;padding:3px 9px}
+@media(prefers-reduced-motion:reduce){.gopt{transition:none}.gopt:hover{transform:none}}
 </style>
 
 
@@ -401,6 +432,7 @@ header{background:var(--head);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
     <nav class="tabs" aria-label="Sections">
       <button type="button" class="tab" data-v="">Search</button>
       <button type="button" class="tab" data-v="lab">Lab finder</button>
+      <button type="button" class="tab" data-v="guide">Step by step</button>
       <button type="button" class="tab" data-v="saved">Saved<span class="n" hidden></span></button>
       <button type="button" class="tab" data-v="panel">Gene panel<span class="n" hidden></span></button>
       <button type="button" class="tab" data-v="cmp">Compare<span class="n" hidden></span></button>
@@ -464,10 +496,185 @@ var HUES=[210,250,285,325,5,32,75,140,172,200];
 var SHORT=['Combined immunodeficiencies','Syndromic combined immunodeficiencies','Antibody deficiencies','Immune dysregulation','Phagocyte defects','Intrinsic and innate immunity','Autoinflammatory disorders','Complement deficiencies','Bone marrow failure','Phenocopies'];
 var GREEK={'α':'a','β':'b','γ':'g','δ':'d','ε':'e','ζ':'z','κ':'k','λ':'l','μ':'m','µ':'m','ω':'w'};
 var LV={L:'Low',N:'Normal',H:'High'};
+
+/* ---------- synonyms: common clinical names the report does not use, or uses only in one entry ----------
+   each group: [label shown to the user, phrases (any spelling the user may type), targets]
+   a target is a current HGNC symbol (matched against y and al) or '@table/group' (0-based, as in the data) */
+var SYN=[
+ ['Bruton disease (XLA)',['bruton','brutons','bruton disease','brutons disease','bruton agammaglobulinemia','xla','x linked agammaglobulinemia','xlinked agammaglobulinemia'],['BTK']],
+ ['Job syndrome (AD-HIES)',['job','jobs','job syndrome','jobs syndrome','buckley','buckley syndrome','ad hies','adhies','stat3 hies'],['STAT3']],
+ ['Hyper IgE syndromes',['hies','hyper ige','hyperige','hyper ige syndrome','hyperimmunoglobulin e'],['@1/4','DOCK8']],
+ ['AR-HIES',['ar hies','arhies'],['DOCK8','ZNF341','PGM3']],
+ ['Omenn syndrome (reported with hypomorphic variants in these genes)',['omenn','omenns','omenn syndrome'],['RAG1','RAG2','DCLRE1C','IL7R','IL2RG','ADA','LIG4','RMRP']],
+ ['SCID',['scid','severe combined','severe combined immunodeficiency','severe combined immune deficiency'],['@0/0','@0/1']],
+ ['X-linked SCID',['xscid','x scid','x linked scid','xlinked scid'],['IL2RG']],
+ ['ADA-SCID',['ada scid','adascid'],['ADA']],
+ ['Artemis deficiency',['artemis'],['DCLRE1C']],
+ ['Cernunnos/XLF deficiency',['cernunnos','xlf'],['NHEJ1']],
+ ['DNA-PKcs deficiency',['dna pkcs','dnapkcs'],['PRKDC']],
+ ['Chronic granulomatous disease (CGD)',['cgd','chronic granulomatous','chronic granulomatous disease','granulomatous disease'],['@4/2']],
+ ['Leukocyte adhesion deficiency (LAD)',['lad','leukocyte adhesion','leukocyte adhesion deficiency','leucocyte adhesion','leucocyte adhesion deficiency'],['ITGB2','SLC35C1','FERMT3']],
+ ['LAD type 1',['lad1','lad 1','lad i'],['ITGB2']],
+ ['LAD type 2',['lad2','lad 2','lad ii'],['SLC35C1']],
+ ['LAD type 3',['lad3','lad 3','lad iii'],['FERMT3']],
+ ['CVID',['cvid','common variable','common variable immunodeficiency','common variable immune deficiency'],['@2/1']],
+ ['Agammaglobulinemia',['agammaglobulinemia','agammaglobulinaemia','agamma'],['@2/0']],
+ ['Hyper IgM syndromes',['hyper igm','hyperigm','higm','hyper igm syndrome'],['@2/2','CD40LG','CD40']],
+ ['CD40 ligand deficiency',['cd40l','cd40 ligand','cd154'],['CD40LG']],
+ ['DiGeorge / 22q11.2 deletion',['di george','digeorge','22q','22q11','22q112','22q11 2','22q11 deletion','velocardiofacial','velo cardio facial','vcfs'],['TBX1']],
+ ['Wiskott-Aldrich syndrome',['wiskott','wiskott aldrich','wiskott aldrich syndrome','was syndrome'],['WAS']],
+ ['Chediak-Higashi syndrome',['chediak','chediak higashi','chs'],['LYST']],
+ ['Griscelli syndrome',['griscelli'],['RAB27A']],
+ ['Hermansky-Pudlak syndrome',['hermansky','hermansky pudlak','hps'],['AP3B1','AP3D1']],
+ ['Ataxia-telangiectasia',['a t','at','ataxia telangiectasia','louis bar'],['ATM']],
+ ['Nijmegen breakage syndrome',['nbs','nijmegen'],['NBN']],
+ ['RIDDLE syndrome',['riddle'],['RNF168']],
+ ['Cartilage-hair hypoplasia',['chh','cartilage hair','cartilage hair hypoplasia'],['RMRP']],
+ ['Ectodermal dysplasia with immunodeficiency',['nemo','ectodermal dysplasia','eda id','edaid'],['@1/6']],
+ ['Severe congenital neutropenia',['scn','severe congenital neutropenia','congenital neutropenia'],['@4/0']],
+ ['Kostmann disease',['kostmann'],['HAX1']],
+ ['Cyclic neutropenia',['cyclic neutropenia'],['ELANE']],
+ ['Glycogen storage disease type 1b',['gsd1b','gsd 1b','gsd ib'],['SLC37A4']],
+ ['Shwachman-Diamond syndrome',['sds','shwachman','shwachman diamond'],['SBDS','DNAJC21','EFL1']],
+ ['IPEX-like disorders',['ipex like','ipexlike'],['@3/2']],
+ ['APECED / APS-1',['apeced','aps1','aps 1','aps i','apsi','apeced syndrome'],['AIRE']],
+ ['ALPS',['alps','autoimmune lymphoproliferative','canale smith'],['@3/5']],
+ ['X-linked lymphoproliferative disease (XLP)',['xlp','x linked lymphoproliferative'],['SH2D1A','XIAP']],
+ ['Familial HLH',['fhl','fhlh','familial hlh','hlh','hemophagocytic','hemophagocytic lymphohistiocytosis'],['@3/0','@3/1']],
+ ['APDS (activated PI3K-delta syndrome)',['apds','activated pi3k','activated pi3kdelta','activated pi3k delta','pi3k delta'],['PIK3CD','PIK3R1']],
+ ['CHAI (CTLA4 haploinsufficiency)',['chai','ctla4 haploinsufficiency'],['CTLA4']],
+ ['LATAIE (LRBA deficiency)',['laid','lataie'],['LRBA']],
+ ['Very early-onset IBD',['veo ibd','veoibd','very early onset ibd','early onset ibd','very early onset inflammatory bowel disease','ibd'],['@3/4']],
+ ['XMEN disease',['xmen','x men'],['MAGT1']],
+ ['MSMD',['msmd','mendelian susceptibility','mycobacterial susceptibility'],['@5/0']],
+ ['Chronic mucocutaneous candidiasis',['cmc','chronic mucocutaneous candidiasis','mucocutaneous candidiasis'],['@5/5']],
+ ['Herpes simplex encephalitis',['hse','herpes encephalitis','hsv encephalitis','herpes simplex encephalitis'],['@5/3']],
+ ['GATA2 deficiency (MonoMAC)',['monomac','mono mac','emberger'],['GATA2']],
+ ['MHC class II deficiency (bare lymphocyte syndrome)',['bare lymphocyte','bare lymphocyte syndrome','bls','mhc ii','mhc 2','mhc class 2','mhc2','hla class ii','hla ii'],['CIITA','RFXANK','RFX5','RFXAP']],
+ ['MHC class I deficiency',['mhc i','mhc 1','mhc class 1','mhc1','hla class i'],['TAP1','TAP2','TAPBP','B2M']],
+ ['Netherton syndrome',['netherton','comel netherton'],['SPINK5']],
+ ['Familial Mediterranean fever',['fmf','familial mediterranean','familial mediterranean fever'],['MEFV']],
+ ['Periodic fever syndromes',['periodic fever','periodic fevers','periodic fever syndrome','recurrent fever'],['MEFV','TNFRSF1A','MVK','NLRP3']],
+ ['TRAPS',['traps','tnf receptor associated'],['TNFRSF1A']],
+ ['CAPS (cryopyrin-associated periodic syndromes)',['caps','cryopyrin','cryopyrinopathy','fcas','familial cold','muckle wells','nomid','cinca'],['NLRP3']],
+ ['HIDS / mevalonate kinase deficiency',['hids','hyper igd','mkd','mevalonic aciduria'],['MVK']],
+ ['DADA2',['dada2','dada 2','ada2 deficiency','ada 2 deficiency'],['ADA2']],
+ ['SAVI',['savi'],['STING1']],
+ ['CANDLE / PRAAS',['candle','praas','cando'],['PSMB8','PSMB9','PSMB10','PSMB4','PSMG2','POMP']],
+ ['Aicardi-Goutieres syndrome',['ags','aicardi','aicardi goutieres'],['TREX1','RNASEH2A','RNASEH2B','RNASEH2C','SAMHD1','ADAR','IFIH1','LSM11','RNU7-1']],
+ ['Type 1 interferonopathies',['interferonopathy','interferonopathies','type 1 interferonopathy','type i interferonopathy'],['@6/0']],
+ ['CRMO',['crmo','chronic recurrent multifocal osteomyelitis'],['LPIN2','IL1RN']],
+ ['Hereditary angioedema',['hae','hereditary angioedema','c1 inh','c1inh','c1 inhibitor','c1 esterase'],['SERPING1']],
+ ['Telomere biology disorders',['telomere','telomeropathy','telomere biology','short telomere','short telomeres'],['DKC1','TERC','TERT','TINF2','RTEL1','NOP10','NHP2','WRAP53','CTC1','STN1','PARN','ACD']],
+ ['Hoyeraal-Hreidarsson syndrome',['hoyeraal','hoyeraal hreidarsson','hh syndrome'],['DKC1','TINF2','RTEL1','TERT','ACD','PARN']],
+ ['Pulmonary alveolar proteinosis',['pap','alveolar proteinosis','pulmonary alveolar proteinosis'],['@4/3']],
+ ['Isolated congenital asplenia',['asplenia','congenital asplenia'],['RPSA']]
+];
+/* words that can follow a synonym without changing its meaning ("Bruton disease") */
+var GENERIC={disease:1,diseases:1,syndrome:1,syndromes:1,deficiency:1,deficiencies:1,type:1,the:1,of:1,with:1,disorder:1,disorders:1,defect:1,defects:1,s:1,and:1};
+
+/* ---------- extra clinical features, read from each entry's own wording ----------
+   [key, label, pattern]; the pattern is tested on the normalised name and table text of the entry */
+var NEWFEAT=[
+ ['sino','Sinopulmonary infections',/sinopulmonary|respiratory (tract )?infection|pneumonia|bronchiectasis|otitis|sinusitis/],
+ ['abs','Abscesses',/abscess/],
+ ['nei','Neisseria infections',/neisseri|meningococ/],
+ ['bcg','BCG complications',/\bbcg/],
+ ['cand','Candidiasis',/candid|\bcmc\b/],
+ ['hsv','Herpesvirus infections',/herpes|\bhsv|\bhse\b|\bvzv\b|varicella|\bcmv\b|cytomegalovir/],
+ ['ebv','EBV-driven disease',/\bebv\b|epstein/],
+ ['hpv','Warts or HPV',/\bwarts?\b|\bhpv\b|papillomavir|verruc/],
+ ['gran','Granulomas',/granulom/],
+ ['cord','Delayed cord separation',/umbilical|cord separation/],
+ ['perio','Periodontitis',/periodont|gingiv/],
+ ['alb','Partial albinism',/albinism|hypopigment|silvery|pigmentary dilution/],
+ ['thr','Thrombocytopenia',/thrombocytopeni/],
+ ['cyt','Cytopenias',/cytopeni|\baiha\b|hemolytic|\bitp\b/],
+ ['sle','Lupus-like disease',/lupus|\bsle\b/],
+ ['vasc','Vasculitis or vasculopathy',/vasculit|vasculopath|chilblain/],
+ ['arth','Arthritis',/arthrit/],
+ ['rash','Rash, pustules or urticaria',/\brash|urticaria|pustul|panniculitis/],
+ ['angio','Angioedema',/angioedema|angio-edema/],
+ ['micro','Microcephaly',/microceph/],
+ ['dys','Dysmorphic or skeletal features',/dysmorph|skeletal|facial (features|anomal)|dysplasia/],
+ ['heart','Congenital heart disease',/cardiac|heart|conotruncal/],
+ ['ecto','Hair, teeth or sweat-gland anomalies',/\bectoderm|conical teeth|\bteeth|\bhair\b|anhidrosis|hypohidrosis/],
+ ['radio','Radiosensitivity',/radiosensitiv|radiation sensitiv|ionizing radiation/]
+];
+
+/* ---------- step-by-step guide ----------
+   Written for this site as a simple orientation along the structure of the genotypic Tables I-X.
+   It is not a copy of the IUIS phenotypic decision trees (Bousfiha et al., J Hum Immun 2025).
+   node: {q, o:[{l: label, d: detail, n: next node | f: filter}]}
+   filter: ts (table/group, 0-based), g (HGNC symbols), nm (text in the entry name), ft (features, all required): every given part must hold;
+   also: further filters whose entries are added */
+var GSYN={q:'Which feature stands out?',o:[
+ {l:'Small platelets or thrombocytopenia, with eczema',f:{ts:['1/0']}},
+ {l:'Very high IgE, eczema, skin boils and lung abscesses',d:'Hyper IgE syndromes',f:{ts:['1/4'],also:[{g:['DOCK8']}]}},
+ {l:'Ataxia, microcephaly, radiosensitivity or chromosome instability',d:'DNA repair defects',f:{ts:['1/1']}},
+ {l:'Heart defect, low calcium or typical facial features',d:'Thymic defects such as 22q11.2 deletion',f:{ts:['1/2']}},
+ {l:'Short-limbed short stature or skeletal dysplasia',d:'Immuno-osseous dysplasias',f:{ts:['1/3']}},
+ {l:'Sparse hair, conical teeth or reduced sweating',d:'Ectodermal dysplasia with immunodeficiency',f:{ts:['1/6']}},
+ {l:'Megaloblastic anaemia or metabolic signs',d:'Vitamin B12 and folate defects',f:{ts:['1/5']}},
+ {l:'Muscle weakness, reduced sweating and enamel defects',d:'Calcium channel defects',f:{ts:['1/7']}},
+ {l:'Another syndromic picture',f:{ts:['1/8']}}
+]};
+var GUIDE={q:'What best describes the main problem?',o:[
+ {l:'Severe or opportunistic infections from early infancy',d:'Failure to thrive, chronic diarrhoea, persistent thrush, Pneumocystis, infection from a live vaccine, or an abnormal TREC newborn screen',n:{q:'What do the T cell numbers (CD3) show?',o:[
+   {l:'Very low or absent',d:'Typical of SCID; maternal T cells or Omenn syndrome can make the count look normal',n:{q:'And the B cells (CD19 or CD20)?',o:[
+     {l:'Low or absent (T−B−)',f:{ts:['0/1']}},
+     {l:'Present, normal or high (T−B+)',f:{ts:['0/0']}},
+     {l:'Not known yet',f:{ts:['0/0','0/1']}}]}},
+   {l:'Present but reduced, or normal with poor function',d:'Combined immunodeficiency, generally less profound than SCID',n:{q:'Are there syndromic features?',o:[
+     {l:'No, the immune defect stands alone',f:{ts:['0/2']}},
+     {l:'Yes',d:'Dysmorphism, skeletal changes, eczema, small platelets, neurological signs',n:GSYN}]}}]}},
+ {l:'Recurrent bacterial infections of ears, sinuses and lungs',d:'Encapsulated bacteria, bronchiectasis; often begins after maternal antibodies wane',n:{q:'What does the B cell count (CD19 or CD20) show?',o:[
+   {l:'Absent or very low',d:'Under about 2% of lymphocytes',f:{ts:['2/0']}},
+   {l:'Normal or low',n:{q:'Which immunoglobulin pattern fits?',o:[
+     {l:'IgG and IgA low, IgM normal or high',d:'Hyper IgM pattern; CD40L and CD40 defects also bring opportunistic infections',f:{ts:['2/2'],also:[{g:['CD40LG','CD40']}]}},
+     {l:'IgG low, with low IgA and/or IgM',d:'CVID phenotype',f:{ts:['2/1']}},
+     {l:'Total IgG normal',d:'IgA or subclass deficiency, light chain defects, or poor vaccine responses',f:{ts:['2/3']}}]}}]}},
+ {l:'Infections together with syndromic features',d:'Dysmorphism, skeletal dysplasia, eczema, small platelets, ataxia, heart defects',n:GSYN},
+ {l:'Autoimmunity, lymphoproliferation or hyperinflammation',n:{q:'What is the leading problem?',o:[
+   {l:'Haemophagocytic lymphohistiocytosis (HLH)',d:'Fever, cytopenias, splenomegaly, very high ferritin',n:{q:'Is there partial albinism or silvery hair?',o:[
+     {l:'Yes',f:{ts:['3/1']}},
+     {l:'No',d:'Includes HLH set off mainly by EBV',f:{ts:['3/0','3/6']}}]}},
+   {l:'Early-onset autoimmunity in several organs',d:'Enteropathy, type 1 diabetes, thyroiditis, autoimmune cytopenias',f:{ts:['3/2','3/3']}},
+   {l:'Chronic lymphadenopathy and splenomegaly',d:'Often with autoimmune cytopenias; raised double-negative T cells suggest ALPS',f:{ts:['3/5'],also:[{ts:['9/0'],g:['FAS','KRAS','NRAS']}]}},
+   {l:'Very early-onset inflammatory bowel disease',d:'Colitis or perianal disease in the first years of life',f:{ts:['3/4']}},
+   {l:'Severe EBV infection or lymphoma',f:{ts:['3/6']}}]}},
+ {l:'Deep bacterial or fungal infections, abscesses, poor wound healing',n:{q:'What does the neutrophil count show?',o:[
+   {l:'Low, persistently or in cycles',f:{ts:['4/0']}},
+   {l:'Normal or high, with little pus or delayed cord separation',d:'Adhesion and motility defects',f:{ts:['4/1']}},
+   {l:'Normal, with granulomas, Aspergillus or catalase-positive organisms',d:'Respiratory burst defects such as CGD',f:{ts:['4/2']}},
+   {l:'Pulmonary alveolar proteinosis',f:{ts:['4/3'],also:[{ts:['9/1'],nm:'alveolar proteinosis'}]}}]}},
+ {l:'Unusual susceptibility to one kind of organism',d:'A severe or recurrent infection with one pathogen in an otherwise well patient',n:{q:'Which kind of organism?',o:[
+   {l:'Mycobacteria (including BCG) or Salmonella',f:{ts:['5/0'],also:[{ts:['9/1'],nm:'mycobacter'}]}},
+   {l:'Severe viral infection',d:'Live vaccines, influenza, COVID-19 or other viral pneumonia',f:{ts:['5/2']}},
+   {l:'Herpes simplex encephalitis',f:{ts:['5/3']}},
+   {l:'Chronic candidiasis of skin, nails or mouth',f:{ts:['5/5'],also:[{ts:['9/1'],nm:'mucocutaneous candidiasis'}]}},
+   {l:'Invasive fungal infection',d:'For example Candida meningitis or deep dermatophytosis',f:{ts:['5/4']}},
+   {l:'Widespread warts (HPV)',f:{ts:['5/1']}},
+   {l:'Invasive pyogenic bacteria with little fever or CRP',d:'TLR and MyD88 pathway defects',f:{ts:['5/6']}},
+   {l:'Another organ-specific or unusual infection',f:{ts:['5/7','5/8']}}]}},
+ {l:'Recurrent fever or inflammation without infection',n:{q:'Which pattern fits best?',o:[
+   {l:'Episodic fevers with serositis, rash or arthritis',d:'Inflammasome disorders such as FMF, CAPS and HIDS',f:{ts:['6/1']}},
+   {l:'Vasculopathy, chilblains, stroke, lung disease or brain calcification',d:'Type 1 interferonopathies',f:{ts:['6/0']}},
+   {l:'Sterile pustules, pyogenic arthritis, granulomas or other inflammation',f:{ts:['6/2']}}]}},
+ {l:'Neisseria infections, angioedema or lupus-like disease',d:'Complement studies (CH50, AH50) come first',n:{q:'Which applies?',o:[
+   {l:'Recurrent or invasive Neisseria infections',f:{ts:['7/0'],ft:['nei']}},
+   {l:'Angioedema without urticaria',f:{ft:['angio']}},
+   {l:'Lupus-like disease or glomerulonephritis',f:{ts:['7/0'],ft:['sle']}},
+   {l:'Show every complement deficiency',f:{ts:['7/0']}}]}},
+ {l:'Cytopenias or bone marrow failure',n:{q:'What fits best?',o:[
+   {l:'Bone marrow failure',d:'Possibly with short stature, nail dystrophy, leukoplakia or skin pigment changes',f:{ts:['8/0']}},
+   {l:'Isolated neutropenia',f:{ts:['4/0']}}]}},
+ {l:'Onset in adulthood, a known autoantibody or a somatic variant',d:'Phenocopies of inborn errors of immunity',f:{ts:['9/0','9/1']}}
+]};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){
-  return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[αβγδεζκλμµω]/g,function(c){return GREEK[c]}).replace(/[–—]/g,'-');
+  return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[αβγδεζκλμµω]/g,function(c){return GREEK[c]}).replace(/[–—]/g,'-').replace(/aem/g,'em').replace(/\boe(dem|sophag)/g,'e$1');
 }
 function squash(s){return s.replace(/[\s\-\/.,()]/g,'')}
 var ICON={
@@ -481,7 +688,8 @@ var ICON={
   dl:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 16v4M17 18h4"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  route:'<svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M6 7.2V12a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v-1M12 15V9a3 3 0 0 1 3-3h3"/></svg>'
 };
 
 /* ---------- index ---------- */
@@ -506,6 +714,74 @@ var ORD=E.slice().sort(function(a,b){return a._p-b._p});
 var counts=T.map(function(_,ti){return E.filter(function(e){return e.t===ti}).length});
 var genes={};E.forEach(function(e){e.y.forEach(function(s){genes[s]=1})});
 
+/* ---------- extra features, synonyms and spelling vocabulary ---------- */
+NEWFEAT.forEach(function(f){FEAT.push([f[0],f[1]])});
+var FEATNAME={};FEAT.forEach(function(f){FEATNAME[f[0]]=f[1]});
+E.forEach(function(e){
+  var txt=e._n+' \n '+norm(e.d.map(function(x){return x[1]}).join(' \n '));
+  NEWFEAT.forEach(function(f){if(f[2].test(txt)&&e.ft.indexOf(f[0])<0)e.ft.push(f[0])});
+});
+function phrase(s){return norm(s).replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+var SYMIDX={};E.forEach(function(e){e._sym.forEach(function(s){(SYMIDX[s]=SYMIDX[s]||[]).push(e.id)})});
+var SYNX=[];
+SYN.forEach(function(g){
+  var set={};
+  g[2].forEach(function(t){
+    if(t.charAt(0)==='@'){var p=t.slice(1).split('/').map(Number);E.forEach(function(e){if(e.t===p[0]&&e.s===p[1])set[e.id]=1})}
+    else (SYMIDX[t.toLowerCase()]||[]).forEach(function(id){set[id]=1});
+  });
+  var ids=Object.keys(set).map(Number);
+  if(ids.length)g[1].forEach(function(p){SYNX.push({p:phrase(p),label:g[0],ids:ids})});
+});
+SYNX.sort(function(a,b){return b.p.length-a.p.length});
+function synMatch(q){
+  var nq=' '+phrase(q)+' ',hits=[],ids={},seen={};
+  SYNX.forEach(function(s){
+    if(nq.indexOf(' '+s.p+' ')<0)return;
+    nq=nq.replace(' '+s.p+' ',' ');
+    if(!seen[s.label]){seen[s.label]=1;hits.push(s)}
+    s.ids.forEach(function(id){ids[id]=(ids[id]||0)+1});
+  });
+  return {hits:hits,ids:ids,rest:tokens(nq).filter(function(t){return !GENERIC[t]})};
+}
+var VOCAB={};
+function addWords(s){phrase(s).split(' ').forEach(function(w){if(w.length>=4&&!/^\d+$/.test(w))VOCAB[w]=1})}
+E.forEach(function(e){addWords(e.n);e._sym.forEach(addWords)});
+T.forEach(function(t){addWords(t.t);t.s.forEach(addWords)});
+SYNX.forEach(function(s){addWords(s.p)});
+FEAT.forEach(function(f){addWords(f[1])});
+VOCAB=Object.keys(VOCAB);
+/* optimal string alignment distance, giving up once it exceeds max */
+function dist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  var d=[],i,j;
+  for(i=0;i<=a.length;i++){d[i]=[i];}
+  for(j=0;j<=b.length;j++)d[0][j]=j;
+  for(i=1;i<=a.length;i++){
+    var lo=max+1;
+    for(j=1;j<=b.length;j++){
+      var c=a.charAt(i-1)===b.charAt(j-1)?0:1;
+      var v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+      if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))v=Math.min(v,d[i-2][j-2]+1);
+      d[i][j]=v;if(v<lo)lo=v;
+    }
+    if(lo>max)return max+1;
+  }
+  return d[a.length][b.length];
+}
+/* suggest a corrected query when nothing matches: each unknown word of 4+ letters goes to the closest known word */
+function fixQuery(q){
+  var words=phrase(q).split(' '),changed=false;
+  var out=words.map(function(w){
+    if(w.length<4||/\d/.test(w)||VOCAB.indexOf(w)>=0)return w;
+    var max=w.length<=5?1:2,best=null,bd=max+1;
+    for(var i=0;i<VOCAB.length;i++){var v=VOCAB[i],dd=dist(w,v,max);if(dd<bd||(dd===bd&&best&&v.charAt(0)===w.charAt(0)&&best.charAt(0)!==w.charAt(0))){bd=dd;best=v}}
+    if(best){changed=true;return best}
+    return w;
+  });
+  return changed?out.join(' '):null;
+}
+
 /* ---------- local storage (per device) ---------- */
 var mem={};
 function sget(k,d){try{var v=localStorage.getItem('iei-'+k);if(v!=null)return JSON.parse(v)}catch(x){}return k in mem?mem[k]:d}
@@ -519,9 +795,9 @@ function remember(id){L.re=[id].concat(L.re.filter(function(x){return x!==id})).
 function rememberQ(q){q=q.trim();if(q.length<2)return;L.rq=[q].concat(L.rq.filter(function(x){return x.toLowerCase()!==q.toLowerCase()})).slice(0,8);save('rq')}
 
 /* ---------- state in the address (shareable) ---------- */
-var VIEWS=['lab','saved','panel','cmp','stats','recent'];
+var VIEWS=['lab','guide','saved','panel','cmp','stats','recent'];
 var S;
-function blank(){return{v:'',q:'',t:-1,s:-1,inh:'',nw:false,e:-1,lt:'',lb:'',li:'',lf:[],lx:false}}
+function blank(){return{v:'',q:'',t:-1,s:-1,inh:'',nw:false,e:-1,lt:'',lb:'',li:'',lf:[],lx:false,lm:'',gp:''}}
 function readHash(){
   var o=blank();
   location.hash.replace(/^#/,'').split('&').forEach(function(p){
@@ -531,6 +807,8 @@ function readHash(){
     else if(k==='inh'&&/^(AR|AD|XL|other)$/.test(v))o.inh=v; else if(k==='new')o.nw=true; else if(k==='e')o.e=clamp(v,E.length);
     else if((k==='lt'||k==='lb'||k==='li')&&/^[LNH]$/.test(v))o[k]=v;
     else if(k==='lx')o.lx=true;
+    else if(k==='lm'&&v==='all')o.lm='all';
+    else if(k==='gp'&&/^\d+(\.\d+)*$/.test(v))o.gp=v;
     else if(k==='lf')o.lf=v.split(',').filter(function(x){return FEAT.some(function(f){return f[0]===x})});
   });
   if(o.t<0||isNaN(o.s)||o.s>=T[o.t].s.length)o.s=-1;
@@ -548,6 +826,8 @@ function hashOf(o){
   ['lt','lb','li'].forEach(function(k){if(o[k])p.push(k+'='+o[k])});
   if(o.lf.length)p.push('lf='+o.lf.join(','));
   if(o.lx)p.push('lx=1');
+  if(o.lm)p.push('lm='+o.lm);
+  if(o.v==='guide'&&o.gp)p.push('gp='+o.gp);
   if(o.e>=0)p.push('e='+o.e);
   return '#'+p.join('&');
 }
@@ -595,12 +875,18 @@ function passes(e){
   return true;
 }
 function results(){
-  var tk=tokens(S.q),out=[];
+  var tk=tokens(S.q),out=[],sm=S.q?synMatch(S.q):null;
+  if(sm&&!sm.hits.length)sm=null;
   ORD.forEach(function(e){
     if(!passes(e))return;
-    var tot=0;
-    for(var i=0;i<tk.length;i++){var s=scoreTok(e,tk[i]);if(!s)return;tot+=s}
-    out.push({e:e,s:tot});
+    var tot=0,ok=true,i,s;
+    for(i=0;i<tk.length;i++){s=scoreTok(e,tk[i]);if(!s){ok=false;break}tot+=s}
+    if(sm&&sm.ids[e.id]){
+      var b=110+10*sm.ids[e.id],rok=true;
+      for(i=0;i<sm.rest.length;i++){s=scoreTok(e,sm.rest[i]);if(!s){rok=false;break}b+=s}
+      if(rok){tot=ok?Math.max(tot,b):b;ok=true}
+    }
+    if(ok)out.push({e:e,s:tot});
   });
   if(tk.length)out.sort(function(a,b){return b.s-a.s||a.e._p-b.e._p});
   return out;
@@ -687,7 +973,8 @@ function homeHTML(){
   });
   var nNew=E.filter(function(e){return e.new}).length;
   h+='</ul><h2>More</h2><ul class="quick">'+
-    qtile('flask','data-v="lab"','Lab pattern finder','Match lab results and clinical features','',245)+
+    qtile('route','data-v="guide"','Step-by-step guide','Narrow down from the clinical picture','',300)+
+    qtile('flask','data-v="lab"','Lab pattern finder','Rank entries by lab results and clinical features','',245)+
     qtile('plus','data-v="panel"','Gene panel',L.panel.length?'Genes from '+L.panel.length+' entries, ready to copy':'Collect genes and copy or download them',L.panel.length,280)+
     qtile('cmp','data-v="cmp"','Compare',L.cmp.length?L.cmp.length+' of 3 entries ready':'Up to three entries side by side',L.cmp.length,318)+
     qtile('spark','data-new="1"','New in 2024',nNew+' entries added since 2022',nNew,22)+
@@ -698,7 +985,12 @@ function homeHTML(){
 function searchHTML(){
   var tk=tokens(S.q),active=S.q||S.t>=0||S.inh||S.nw;
   if(!active)return homeHTML();
-  var res=results(),h='';
+  var res=results(),h='',fixed=null;
+  if(!res.length&&S.q){
+    var fq=fixQuery(S.q);
+    if(fq&&fq!==phrase(S.q)){var keepQ=S.q;S.q=fq;var r2=results();S.q=keepQ;if(r2.length){res=r2;fixed=fq;tk=tokens(fq)}}
+  }
+  var sm=S.q?synMatch(fixed||S.q):null;
   if(S.t>=0){
     var t=T[S.t];
     h+='<div class="grp" style="--h:'+HUES[S.t]+';margin-top:0">Table '+t.id+'. '+esc(t.t)+'</div>';
@@ -712,6 +1004,8 @@ function searchHTML(){
   h+='<div class="meta"><span><b>'+res.length+'</b> '+(res.length===1?'entry':'entries')+(S.q?' for “'+esc(S.q)+'”':'')+'</span>';
   if(S.t>=0)h+='<button class="link" data-t="-1">Search all tables</button>';
   h+='<button class="link" data-reset="1">Start over</button></div>';
+  if(fixed)h+='<p class="hint note-fix">No entries matched “'+esc(S.q)+'”, so these are the results for <b>'+esc(fixed)+'</b>. <button class="link" data-q="'+esc(fixed)+'">Search for '+esc(fixed)+' instead</button></p>';
+  if(sm&&sm.hits.length&&res.length)h+='<p class="hint note-syn">Also showing entries known as '+sm.hits.map(function(x){return '<b>'+esc(x.label)+'</b>'}).join(', ')+'.</p>';
   if(!res.length){
     return h+empty('No entries match.','Check the spelling, try the gene symbol instead of the disease name, or remove a filter.'+(S.t>=0||S.inh||S.nw?' <button class="link" data-clearf="1">Remove all filters</button>':''));
   }
@@ -734,35 +1028,88 @@ function searchHTML(){
   }
   return h;
 }
+/* ---------- lab finder: ranking by number of matching criteria ---------- */
+var FEATCOUNT={};FEAT.forEach(function(f){FEATCOUNT[f[0]]=E.filter(function(e){return e.ft.indexOf(f[0])>=0}).length});
+var INHNAME={AR:'Autosomal recessive',AD:'Autosomal dominant',XL:'X-linked',other:'Other inheritance'};
+function labRank(){
+  var crit=[];
+  [['lt','T','T cells'],['lb','B','B cells'],['li','I','Ig']].forEach(function(x){if(S[x[0]])crit.push({k:'lab',key:x[1],v:S[x[0]],lab:x[2]+' '+LV[S[x[0]]].toLowerCase(),nm:x[2]})});
+  S.lf.forEach(function(f){crit.push({k:'ft',f:f,lab:FEATNAME[f]||f})});
+  if(S.inh)crit.push({k:'inh',v:S.inh,lab:INHNAME[S.inh]});
+  var out=[];
+  ORD.forEach(function(e){
+    var m=0,c=0,det=[];
+    crit.forEach(function(x){
+      var st,note='';
+      if(x.k==='lab'){var have=e.lab[x.key];if(!have){st=0;note=x.nm+' not stated'}else if(have.indexOf(x.v)>=0)st=1;else{st=-1;note=x.nm+' '+have.split('').map(function(c){return LV[c].toLowerCase()}).join('/')}}
+      else if(x.k==='ft'){st=e.ft.indexOf(x.f)>=0?1:0;if(!st)note=x.lab+' not mentioned'}
+      else{st=e._inh[x.v]?1:-1;if(st<0)note=e.i||'Inheritance not stated'}
+      if(st>0)m++;else if(st<0)c++;
+      det.push([st,st>0?x.lab:note]);
+    });
+    if(m)out.push({e:e,m:m,c:c,det:det});
+  });
+  out.sort(function(a,b){return b.m-a.m||a.c-b.c||a.e._p-b.e._p});
+  return {n:crit.length,list:out};
+}
+function labTop(){var r=labRank();if(!r.list.length)return[];var m=r.list[0].m;return r.list.filter(function(x){return x.m===m}).map(function(x){return x.e})}
 function labHTML(){
+  var rank=S.lm!=='all';
   var h='<h2 class="vt">Lab pattern finder</h2><p class="lead">Pick what the patient’s results show. Leave a row on Any if it wasn’t tested or you’re unsure.</p>';
+  h+='<div class="modebar"><span id="lbl-lm">Show</span><div class="seg seg2" role="group" aria-labelledby="lbl-lm">'+
+    '<button type="button" data-lm="" aria-pressed="'+rank+'">Ranked by best match</button>'+
+    '<button type="button" data-lm="all" aria-pressed="'+!rank+'">Only full matches</button></div></div>';
   h+='<div class="labgrid">';
-  [['lt','T cells'],['lb','B cells'],['li','Immunoglobulins']].forEach(function(x){
+  [['lt','T cells','T'],['lb','B cells','B'],['li','Immunoglobulins','I']].forEach(function(x){
     h+='<div class="labrow"><span id="lbl-'+x[0]+'">'+x[1]+'</span><div class="seg" role="group" aria-labelledby="lbl-'+x[0]+'">';
     [['','Any'],['L','Low'],['N','Normal'],['H','High']].forEach(function(o){
-      var on=S[x[0]]===o[0],p={};p[x[0]]=o[0];var n=o[0]?labCount(p):-1;
-      h+='<button type="button" data-lab="'+x[0]+'" data-val="'+o[0]+'" aria-pressed="'+(on?'true':'false')+'"'+(n===0&&!on?' disabled':'')+'>'+o[1]+(n>=0?'<span class="c">'+n+'</span>':'')+'</button>';
+      var on=S[x[0]]===o[0],p={};p[x[0]]=o[0];
+      var n=!o[0]?-1:rank?E.filter(function(e){return e.lab[x[2]]&&e.lab[x[2]].indexOf(o[0])>=0}).length:labCount(p);
+      h+='<button type="button" data-lab="'+x[0]+'" data-val="'+o[0]+'" aria-pressed="'+(on?'true':'false')+'"'+(!rank&&n===0&&!on?' disabled':'')+'>'+o[1]+(n>=0?'<span class="c">'+n+'</span>':'')+'</button>';
     });
     h+='</div></div>';
   });
-  h+='</div><h3 class="sh">Clinical and lab features <span style="font-weight:400;color:var(--muted)">(entries must mention all you pick)</span></h3><div class="chips wrap">';
+  h+='</div><h3 class="sh">Clinical and lab features <span style="font-weight:400;color:var(--muted)">'+(rank?'(each one an entry mentions counts as a match)':'(entries must mention all you pick)')+'</span></h3><div class="chips wrap">';
   FEAT.forEach(function(f){
-    var on=S.lf.indexOf(f[0])>=0,n=on?labResults().length:labCount({lf:S.lf.concat([f[0]])});
-    h+=chip(esc(f[1])+' <span class="c">'+n+'</span>',on,'data-lf="'+f[0]+'"'+(n===0&&!on?' disabled':''));
+    var on=S.lf.indexOf(f[0])>=0,n=rank?FEATCOUNT[f[0]]:(on?labResults().length:labCount({lf:S.lf.concat([f[0]])}));
+    h+=chip(esc(f[1])+' <span class="c">'+n+'</span>',on,'data-lf="'+f[0]+'"'+(!rank&&n===0&&!on?' disabled':''));
   });
   h+='</div><h3 class="sh">Inheritance</h3><div class="chips wrap">';
   [['AR','Autosomal recessive'],['AD','Autosomal dominant'],['XL','X-linked'],['other','Other inheritance']].forEach(function(x){
-    var on=S.inh===x[0],n=labCount({inh:x[0]});
-    h+=chip(x[1]+' <span class="c">'+n+'</span>',on,'data-inh="'+x[0]+'"'+(n===0&&!on?' disabled':''));
+    var on=S.inh===x[0],n=rank?E.filter(function(e){return e._inh[x[0]]}).length:labCount({inh:x[0]});
+    h+=chip(x[1]+' <span class="c">'+n+'</span>',on,'data-inh="'+x[0]+'"'+(!rank&&n===0&&!on?' disabled':''));
   });
-  h+='</div><p class="hint">The small number on each choice is how many entries you would see if you picked it.</p>';
+  h+='</div><p class="hint">'+(rank?'The small number on each choice is how many entries in the classification have it. Entries are ranked by how many of your picks they match; a level the report states differently counts against them.':'The small number on each choice is how many entries you would see if you picked it.')+'</p>';
   if(!labActive()){
     return h+'<p class="hint">Results appear here as soon as you pick at least one level or feature. For example, B cells Low with Immunoglobulins Low lists the agammaglobulinaemias and SCID forms that share that pattern.</p>';
   }
-  var res=labResults(),strict=S.lx?labResults(false).length:res.length,extra=(S.lt||S.lb||S.li)?labResults(true).length-strict:0;
+  return h+(rank?labRankedList():labStrictList());
+}
+function labRankedList(){
+  var r=labRank(),n=r.n,list=r.list,h='';
+  var full=list.filter(function(x){return x.m===n}).length;
+  h+='<div class="meta"><span><b>'+full+'</b> '+(full===1?'entry matches':'entries match')+' all '+n+(n===1?' pick':' picks')+', <b>'+list.length+'</b> at least one</span><button class="link" data-labclear="1">Clear all</button></div>';
+  if(!list.length)return h+empty('No entries match any of your picks.','Set a row back to Any or try other features.');
+  var top=labTop();
+  h+='<div class="bar-acts">'+abtn('plus','Add the '+top.length+' best '+(top.length===1?'match':'matches')+' to gene panel','data-addall="lab"')+abtn('print','Print list','data-print="pl"')+'</div>';
+  var tiers=[],cur=null;
+  list.forEach(function(x){if(!cur||cur.m!==x.m){cur={m:x.m,items:[]};tiers.push(cur)}cur.items.push(x)});
+  tiers.forEach(function(t,ti){
+    var title=(t.m===n?'Match all '+n:'Match '+t.m+' of '+n)+' <span class="tn">'+t.items.length+'</span>';
+    var rows='<ul class="rows">'+t.items.map(function(x){
+      var det=x.det.map(function(d){return '<span class="'+(d[0]>0?'ok':d[0]<0?'no':'un')+'">'+(d[0]>0?'✓ ':d[0]<0?'✗ ':'– ')+esc(d[1])+'</span>'}).join('');
+      return '<li>'+rowBtn(x.e,[],'<span class="snip mt">'+det+'</span>')+'</li>';
+    }).join('')+'</ul>';
+    if(ti<2)h+='<h3 class="tier-h">'+title+'</h3>'+rows;
+    else h+='<details class="tier"><summary>'+title+'</summary>'+rows+'</details>';
+  });
+  return h+'<p class="hint">Levels are read from the wording of each table cell in the report (for example “Normal to low” counts as both). Table III entries take their B cell level from the group heading. Features are read from each entry’s text, so a feature the report does not mention is not counted. Always check the full entry.</p>';
+}
+function labStrictList(){
+  var res=labResults(),strict=S.lx?labResults(false).length:res.length,extra=(S.lt||S.lb||S.li)?labResults(true).length-strict:0,h='';
   h+='<div class="meta"><span><b>'+res.length+'</b> matching '+(res.length===1?'entry':'entries')+'</span><button class="link" data-labclear="1">Clear all</button></div>';
   if(extra>0)h+='<p class="hint" style="margin:0 0 10px">'+(S.lx?'Including '+extra+' '+(extra===1?'entry':'entries')+' where the report doesn’t state a level you picked. <button class="link" data-lx="0">Hide them</button>':extra+' more '+(extra===1?'entry fits':'entries fit')+' too, but the report doesn’t give one of the levels you picked for '+(extra===1?'it':'them')+' (for example T cells in the antibody deficiency table, which includes XLA). <button class="link" data-lx="1">Show them too</button>')+'</p>';
-  if(!res.length)return h+empty('No entries match this combination.','Set a row back to Any or remove a feature.');
+  if(!res.length)return h+empty('No entries match this combination.','Set a row back to Any, remove a feature, or switch to Ranked by best match.');
   h+='<div class="bar-acts">'+abtn('plus','Add these '+res.length+' to gene panel','data-addall="lab"')+abtn('print','Print list','data-print="pl"')+'</div>';
   var last=-1;
   res.forEach(function(e){
@@ -772,6 +1119,66 @@ function labHTML(){
     h+='<li>'+rowBtn(e,[],lab.length?'<span class="snip">'+esc(lab.join(', '))+'</span>':'')+'</li>';
   });
   h+='</ul><p class="hint">Levels are read from the wording of each table cell in the report (for example “Normal to low” counts as both). Table III entries take their B cell level from the group heading. Always check the full entry.</p>';
+  return h;
+}
+
+/* ---------- step-by-step guide ---------- */
+function gMatch(e,f){
+  var ok=true;
+  if(f.ts)ok=f.ts.indexOf(e.t+'/'+e.s)>=0;
+  if(ok&&f.g)ok=e.y.some(function(s){return f.g.indexOf(s)>=0});
+  if(ok&&f.nm)ok=e._n.indexOf(f.nm)>=0;
+  if(ok&&f.ft)ok=f.ft.every(function(x){return e.ft.indexOf(x)>=0});
+  if(!ok&&f.also)ok=f.also.some(function(a){return gMatch(e,a)});
+  return ok;
+}
+function gIds(o){
+  if(o._ids)return o._ids;
+  var set={};
+  if(o.f)ORD.forEach(function(e){if(gMatch(e,o.f))set[e.id]=1});
+  else o.n.o.forEach(function(c){gIds(c).forEach(function(id){set[id]=1})});
+  return(o._ids=Object.keys(set).map(Number));
+}
+function gWalk(){
+  var node=GUIDE,trail=[],leaf=null,path=[];
+  (S.gp?S.gp.split('.'):[]).some(function(x){
+    var o=node.o[+x];if(!o)return true;
+    trail.push({q:node.q,a:o.l,back:path.join('.')});
+    path.push(+x);
+    if(o.f){leaf=o;return true}
+    node=o.n;return false;
+  });
+  return {node:node,trail:trail,leaf:leaf,path:path.join('.')};
+}
+function guideList(){var w=gWalk();return w.leaf?ORD.filter(function(e){return gMatch(e,w.leaf.f)}):[]}
+function guideHTML(){
+  var w=gWalk(),h='<h2 class="vt">Step-by-step guide</h2><p class="lead">Answer a few questions about the clinical picture and the first tests to narrow the classification down to a shortlist.</p>';
+  if(w.trail.length){
+    h+='<ol class="trail">'+w.trail.map(function(t){return '<li><span>'+esc(t.q)+'</span><b>'+esc(t.a)+'</b><button type="button" class="link" data-gp="'+t.back+'">Change</button></li>'}).join('')+'</ol>';
+  }
+  if(w.leaf){
+    var res=ORD.filter(function(e){return gMatch(e,w.leaf.f)});
+    h+='<div class="meta"><span><b>'+res.length+'</b> '+(res.length===1?'entry fits':'entries fit')+' this path</span><button class="link" data-gp="">Start over</button></div>';
+    h+='<div class="bar-acts">'+abtn('plus','Add these '+res.length+' to gene panel','data-addall="guide"')+abtn('print','Print list','data-print="pl"')+'</div>';
+    var last='';
+    res.forEach(function(e){
+      var key=e.t+'/'+e.s;
+      if(key!==last){
+        if(last)h+='</ul>';
+        h+='<div class="grp" style="--h:'+HUES[e.t]+'">Table '+T[e.t].id+'. '+esc(T[e.t].s[e.s]||T[e.t].t)+'</div><ul class="rows">';last=key;
+      }
+      h+=rowHTML(e,[],false);
+    });
+    if(last)h+='</ul>';
+    h+='<p class="hint">To rank these by the patient’s own results, open the <button class="link" data-v="lab">Lab pattern finder</button>.</p>';
+  }else{
+    h+='<h3 class="gq">'+esc(w.node.q)+'</h3><ul class="gopts">'+w.node.o.map(function(o,i){
+      var p=(w.path?w.path+'.':'')+i;
+      return '<li><button type="button" class="gopt" data-gp="'+p+'"><span class="gt"><strong>'+esc(o.l)+'</strong>'+(o.d?'<small>'+esc(o.d)+'</small>':'')+'</span><span class="gn" title="Entries reachable from here">'+gIds(o).length+'</span></button></li>';
+    }).join('')+'</ul>';
+    if(w.trail.length)h+='<p class="hint"><button class="link" data-gp="'+w.trail[w.trail.length-1].back+'">Back one step</button> · <button class="link" data-gp="">Start over</button></p>';
+  }
+  h+='<p class="hint">This guide was written for this site as a simple orientation along the ten tables of the genotypic classification. It does not reproduce the IUIS phenotypic decision trees; for those see <a href="https://doi.org/10.70962/jhi.20250002" target="_blank" rel="noopener">Bousfiha et al., J Hum Immun 2025</a>. A patient can fit more than one branch, and the numbers are entries reachable from each choice.</p>';
   return h;
 }
 function savedHTML(){
@@ -915,11 +1322,11 @@ function render(){
     if(b.dataset.v===S.v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
   setCounts();
-  var html={'':searchHTML,lab:labHTML,saved:savedHTML,panel:panelHTML,cmp:cmpHTML,stats:statsHTML,recent:recentHTML}[S.v]();
+  var html={'':searchHTML,lab:labHTML,guide:guideHTML,saved:savedHTML,panel:panelHTML,cmp:cmpHTML,stats:statsHTML,recent:recentHTML}[S.v]();
   $('listcol').innerHTML=html;
   var d=$('detail');
   if(!wide.matches&&S.e>=0&&lastE<0)savedY=window.scrollY||0;
-  var hold=(S.v===''&&(S.q||S.t>=0||S.inh||S.nw))||(S.v==='lab'&&labActive());
+  var hold=(S.v===''&&(S.q||S.t>=0||S.inh||S.nw))||(S.v==='lab'&&labActive())||(S.v==='guide'&&!!gWalk().leaf);
   var show=S.e>=0||(hold&&wide.matches);
   $('main').className=show&&wide.matches?'split':'';
   d.hidden=!show;
@@ -987,6 +1394,8 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest('button');if(!b)return;
   var ds=b.dataset,id=ds.id!==undefined?+ds.id:-1;
   if(ds.close!==undefined){b.closest('dialog').close();return}
+  if(ds.gp!==undefined){go({v:'guide',gp:ds.gp,e:-1});window.scrollTo(0,0);return}
+  if(ds.lm!==undefined){go({lm:ds.lm,e:-1},true);return}
   if(ds.act){
     var k=ds.act;
     if(k==='cmp'&&!has('cmp',id)&&L.cmp.length>=3){toast('Compare holds three entries. Remove one first.');return}
@@ -997,7 +1406,7 @@ document.addEventListener('click',function(ev){
   if(ds.rm){var i=L[ds.rm].indexOf(id);if(i>=0){L[ds.rm].splice(i,1);save(ds.rm)}render();return}
   if(ds.abbr){var a=$('abbr');if(a)a.scrollIntoView({block:'start'});return}
   if(ds.print){doPrint(ds.print);return}
-  if(ds.addall){addMany(ds.addall==='lab'?labResults():results().map(function(r){return r.e}));return}
+  if(ds.addall){addMany(ds.addall==='lab'?(S.lm==='all'?labResults():labTop()):ds.addall==='guide'?guideList():results().map(function(r){return r.e}));return}
   if(ds.pcopy){copy(panelGenes().join(', '),'Gene list copied');return}
   if(ds.pcsv){downloadCSV();return}
   if(ds.pclear){if(confirmTwice(b,'Tap again to clear the panel')){L.panel=[];save('panel');render()}return}
